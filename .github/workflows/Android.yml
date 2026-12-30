@@ -15,26 +15,15 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Check Pre-installed NDK and Inspect Repo
+      - name: Inspect Build Config and Manifest
         run: |
-          echo "Pre-installed NDKs:"
-          ls -la $ANDROID_HOME/ndk || true
-          echo "Root directory:"
-          ls -la
-          echo "Android directory:"
-          ls -la android || true
-          echo "Searching for build files:"
-          find . -maxdepth 3 -name "build.gradle*" -o -name "Android.mk" -o -name "CMakeLists.txt"
+          echo "=== vcpkg.json ==="
+          cat vcpkg.json
+          echo "=== android/AndroidManifest.xml ==="
+          cat android/AndroidManifest.xml
+          echo "=== android/src files ==="
+          find android/src -type f
+          echo "=== Top of CMakeLists.txt ==="
+          head -n 80 CMakeLists.txt
 
-      - name: Upload APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: RingRacers-Android-Debug
-          path: "**/build/outputs/apk/debug/*.apk"
+
