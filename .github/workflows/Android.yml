@@ -15,15 +15,30 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Inspect Build Config and Manifest
+      - name: Install Ninja and Build Tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build pkg-config autoconf automake libtool
+
+      - name: Configure CMake for Android arm64-v8a
+        env:
+          ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.3.13750724
+          VCPKG_ROOT: /usr/local/share/vcpkg
         run: |
-          echo "=== vcpkg.json ==="
-          cat vcpkg.json
-          echo "=== android/AndroidManifest.xml ==="
-          cat android/AndroidManifest.xml
-          echo "=== android/src files ==="
-          find android/src -type f
-          echo "=== Top of CMakeLists.txt ==="
-          head -n 80 CMakeLists.txt
+          cmake -B build-android -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
+            -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+            -DVCPKG_TARGET_TRIPLET=arm64-android \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DSRB2_CONFIG_ENABLE_WEBM_MOVIES=OFF \
+            -DSRB2_CONFIG_ENABLE_DISCORDRPC=OFF \
+            -DSRB2_CONFIG_HWRENDER=OFF
 
+      - name: Compile Ring Racers
+        run: cmake --build build-android -j$(nproc)
 
+      - name: Upload Compiled Android Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: RingRacers-arm64-so
+          path: build-android/bin/*
