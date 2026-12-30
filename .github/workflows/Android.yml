@@ -21,23 +21,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Install NDK and CMake
+      - name: Check Pre-installed NDK and Inspect Repo
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;25.2.9519653" "cmake;3.22.1"
-
-      - name: Inspect and Build APK
-        run: |
+          echo "Pre-installed NDKs:"
+          ls -la $ANDROID_HOME/ndk || true
+          echo "Root directory:"
           ls -la
+          echo "Android directory:"
           ls -la android || true
-          if [ -f "android/gradlew" ]; then
-            cd android && chmod +x gradlew && ./gradlew assembleDebug
-          elif [ -f "gradlew" ]; then
-            chmod +x gradlew && ./gradlew assembleDebug
-          else
-            echo "No gradlew found! Checking build files..."
-            find . -maxdepth 3 -name "build.gradle*" -o -name "Android.mk" -o -name "CMakeLists.txt"
-          fi
+          echo "Searching for build files:"
+          find . -maxdepth 3 -name "build.gradle*" -o -name "Android.mk" -o -name "CMakeLists.txt"
 
       - name: Upload APK
         if: success()
